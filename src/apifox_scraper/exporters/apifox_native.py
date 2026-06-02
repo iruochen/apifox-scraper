@@ -58,7 +58,6 @@ class ApifoxNativeExporter:
                         "postProcessors": folder.get("postProcessors") or [],
                         "description": folder.get("description") or "",
                         "items": child_items,
-                        "item": child_items,
                     }
                 )
             elif kind == "apiDetail":
@@ -130,7 +129,6 @@ class ApifoxNativeExporter:
                     "id": root.get("id"),
                     "moduleId": root.get("moduleId"),
                     "items": root_items,
-                    "item": root_items,
                 }
             )
 
