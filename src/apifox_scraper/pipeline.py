@@ -8,6 +8,7 @@ from apifox_scraper.client import ApifoxClient
 from apifox_scraper.collectors import ApiCollector, ProjectCollector, SchemaCollector
 from apifox_scraper.config import ScraperConfig
 from apifox_scraper.exporters import ApifoxNativeExporter, OpenApiExporter, RawExporter
+from apifox_scraper.sources import has_external_refs, load_mcp_oas
 
 
 class ScrapePipeline:
@@ -105,6 +106,22 @@ class ScrapePipeline:
         summary["manifest"] = str(manifest_path)
         return summary
 
+    def _write_mcp_openapi(self) -> tuple[str, bool] | None:
+        source = self.config.source
+        if source.mode != "mcp_then_crawl":
+            return None
+        if not source.mcp_oas_file:
+            return None
+
+        mcp_oas = load_mcp_oas(source.mcp_oas_file)
+        is_bundled = not has_external_refs(mcp_oas)
+        output_name = "openapi.json" if is_bundled else "openapi.mcp.json"
+        output_path = self.output_dir / output_name
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8") as f:
+            json.dump(mcp_oas, f, ensure_ascii=False, indent=2)
+        return str(output_path), is_bundled
+
     def run(self) -> dict[str, Any]:
         if self.offline_raw_dir:
             project_bundle = {
@@ -120,19 +137,42 @@ class ScrapePipeline:
             }
             schemas_payload = self._load_raw("data-schemas.json")
             apis_payload = self._load_raw("http-apis-all.json")
-            return self._export_all(
+            summary = self._export_all(
                 project_bundle=project_bundle,
                 schemas_payload=schemas_payload,
                 apis_payload=apis_payload,
             )
+            mcp_openapi = self._write_mcp_openapi()
+            if mcp_openapi:
+                mcp_path, is_bundled = mcp_openapi
+                if is_bundled:
+                    summary["openapi"] = mcp_path
+                    summary["openapi_source"] = "mcp"
+                else:
+                    summary["openapi_mcp"] = mcp_path
+                    summary["openapi_mcp_note"] = "Contains external $ref; crawl OpenAPI kept as import-ready."
+            return summary
 
         project_bundle = ProjectCollector(self.client).collect()
         folders_payload = project_bundle["folders"]
         schemas_payload = SchemaCollector(self.client).collect()
         apis_payload = ApiCollector(self.client).collect(folders_payload=folders_payload)
 
-        return self._export_all(
+        summary = self._export_all(
             project_bundle=project_bundle,
             schemas_payload=schemas_payload,
             apis_payload=apis_payload,
         )
+        mcp_openapi = self._write_mcp_openapi()
+        if mcp_openapi:
+            mcp_path, is_bundled = mcp_openapi
+            if is_bundled:
+                summary["openapi"] = mcp_path
+                summary["openapi_source"] = "mcp"
+            else:
+                summary["openapi_mcp"] = mcp_path
+                summary["openapi_source"] = "crawl"
+                summary["openapi_mcp_note"] = "Contains external $ref; crawl OpenAPI kept as import-ready."
+        else:
+            summary["openapi_source"] = "crawl"
+        return summary

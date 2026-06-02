@@ -1,4 +1,7 @@
 url: "https://app.apifox.com/project/2393904/apis/api-196428362-run?branchId=2914965"
 output_dir: "./output/qixiangyun"
+source:
+  mode: "mcp_then_crawl"
+  mcp_oas_file: "./output/qixiangyun/mcp/openapi.bundled.json"
 native:
   default_server_url: "https://api.qixiangyun.com"

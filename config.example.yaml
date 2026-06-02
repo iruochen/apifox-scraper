@@ -17,6 +17,15 @@ ids_batch_size: 25
 request_delay_seconds: 0.25
 max_retries: 12
 
+# Data source strategy
+source:
+  # mcp_then_crawl: prefer MCP OpenAPI file for openapi.json,
+  # then crawl public APIs for raw/native bundle.
+  # crawl_only: ignore MCP file and use crawling only.
+  mode: "mcp_then_crawl"
+  # Optional local file path (JSON) fetched via MCP tools.
+  mcp_oas_file: ""
+
 # What to export
 export:
   raw: true

@@ -10,6 +10,7 @@
 
 - 可配置分享链接（自动解析 `projectId`、`branchId`）
 - 抓取 HTTP 接口、目录树、数据模型、项目设置
+- 支持 MCP 优先：若提供 MCP 导出的 OAS 文件，优先生成 OpenAPI，再回退爬取
 - 分页容错（多种 `perPage` + `ids=` 批量补全）
 - 导出：
   - **`openapi.json`** — OpenAPI 3.0（推荐导入）
@@ -93,6 +94,7 @@ apifox-scraper --url "https://app.apifox.com/project/2393904?branchId=2914965" -
 | `--skip-openapi` | 不生成 OpenAPI |
 | `--skip-native` | 不生成原生包 |
 | `--offline-raw-dir` | 从已有 `raw/` 生成导出（不请求网络） |
+| `--mcp-oas-file` | MCP 导出的 OAS JSON 路径（优先作为 OpenAPI） |
 
 ## 配置说明
 
@@ -105,6 +107,8 @@ apifox-scraper --url "https://app.apifox.com/project/2393904?branchId=2914965" -
 | `per_page_options` | 分页大小尝试顺序 |
 | `native.default_server_url` | 文档中的默认前置 URL |
 | `native.include_docs_placeholders` | 无法抓取 Markdown 时是否保留 doc 占位节点 |
+| `source.mode` | `mcp_then_crawl` 或 `crawl_only` |
+| `source.mcp_oas_file` | 来自 MCP 的本地 OAS JSON 文件 |
 
 ## 目录结构
 

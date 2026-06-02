@@ -25,6 +25,14 @@ class NativeOptions:
 
 
 @dataclass
+class SourceOptions:
+    # mcp_then_crawl | crawl_only
+    mode: str = "mcp_then_crawl"
+    # Optional path to OAS json fetched by MCP tools.
+    mcp_oas_file: str = ""
+
+
+@dataclass
 class ScraperConfig:
     parsed_url: ParsedApifoxUrl
     output_dir: Path = Path("./output")
@@ -35,6 +43,7 @@ class ScraperConfig:
     max_retries: int = 12
     export: ExportOptions = field(default_factory=ExportOptions)
     native: NativeOptions = field(default_factory=NativeOptions)
+    source: SourceOptions = field(default_factory=SourceOptions)
 
     @property
     def project_id(self) -> int:
@@ -106,6 +115,7 @@ def load_config(
 
     export_raw = data.get("export", {})
     native_raw = data.get("native", {})
+    source_raw = data.get("source", {})
 
     return ScraperConfig(
         parsed_url=parsed,
@@ -123,5 +133,9 @@ def load_config(
         native=NativeOptions(
             include_docs_placeholders=bool(native_raw.get("include_docs_placeholders", True)),
             default_server_url=str(native_raw.get("default_server_url", "")),
+        ),
+        source=SourceOptions(
+            mode=str(source_raw.get("mode", "mcp_then_crawl")),
+            mcp_oas_file=str(source_raw.get("mcp_oas_file", "")),
         ),
     )

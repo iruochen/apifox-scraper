@@ -10,6 +10,7 @@ Scrape **publicly shared** [Apifox](https://apifox.com) projects (no export perm
 
 - Configurable share URL (`projectId`, `branchId` parsed automatically)
 - Collects HTTP APIs, folder tree, data schemas, project settings
+- MCP-first workflow: prefer MCP-fetched OpenAPI when provided, then fallback to crawl
 - Resilient pagination (`perPage` fallbacks + `ids=` batch recovery)
 - Exports:
   - **`openapi.json`** — OpenAPI 3.0 (recommended for import)
@@ -93,6 +94,7 @@ apifox-scraper --url "https://app.apifox.com/project/2393904?branchId=2914965" -
 | `--skip-openapi` | Skip OpenAPI export |
 | `--skip-native` | Skip native bundle export |
 | `--offline-raw-dir` | Build exports from cached `raw/` (no HTTP) |
+| `--mcp-oas-file` | MCP-fetched OAS JSON path (preferred OpenAPI source) |
 
 ## Configuration
 
@@ -105,6 +107,8 @@ See [`config.example.yaml`](config.example.yaml). Important fields:
 | `per_page_options` | Pagination sizes tried in order |
 | `native.default_server_url` | Base URL shown in exported docs |
 | `native.include_docs_placeholders` | Add `doc` nodes when markdown cannot be fetched |
+| `source.mode` | `mcp_then_crawl` or `crawl_only` |
+| `source.mcp_oas_file` | Local OAS JSON from MCP export |
 
 ## Project layout
 

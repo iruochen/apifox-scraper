@@ -44,6 +44,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Skip network scrape; build exports from an existing raw/ directory",
     )
+    parser.add_argument(
+        "--mcp-oas-file",
+        type=Path,
+        help="Prefer this MCP-fetched OAS file for openapi.json; fallback to crawl data when absent.",
+    )
     return parser
 
 
@@ -67,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         overrides.setdefault("export", {})["apifox_native"] = False
     if args.server:
         overrides.setdefault("native", {})["default_server_url"] = args.server
+    if args.mcp_oas_file:
+        overrides.setdefault("source", {})["mcp_oas_file"] = str(args.mcp_oas_file)
+        overrides.setdefault("source", {})["mode"] = "mcp_then_crawl"
 
     config = load_config(url=args.url, config_path=args.config, overrides=overrides or None)
     summary = ScrapePipeline(config, offline_raw_dir=args.offline_raw_dir).run()
