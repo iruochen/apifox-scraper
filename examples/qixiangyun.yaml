@@ -1,0 +1,4 @@
+url: "https://app.apifox.com/project/2393904/apis/api-196428362-run?branchId=2914965"
+output_dir: "./output/qixiangyun"
+native:
+  default_server_url: "https://api.qixiangyun.com"

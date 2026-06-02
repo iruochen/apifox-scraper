@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.DS_Store
+.idea/
+.vscode/
+
+# Scrape outputs (keep examples/ tracked if added)
+output/
+*.log
+
+# Legacy one-off outputs at repo root (prefer output/)
+/raw/
+/openapi.json
+/apifox-import-bundle.json
+/apifox-project.apifox.json

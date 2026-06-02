@@ -1,0 +1,29 @@
+# Copy to config.yaml or pass --config config.yaml
+
+# Full share URL (project home or single API page)
+url: "https://app.apifox.com/project/2393904/apis/api-196428362-run?branchId=2914965"
+
+# Optional overrides (parsed from url when omitted)
+# project_id: 2393904
+# branch_id: "2914965"
+# api_base: "https://app.apifox.com"
+
+output_dir: "./output"
+locale: "zh-CN"
+
+# HTTP API list pagination
+per_page_options: [150, 75, 100, 50]
+ids_batch_size: 25
+request_delay_seconds: 0.25
+max_retries: 12
+
+# What to export
+export:
+  raw: true
+  openapi: true
+  apifox_native: true
+
+# Apifox native bundle
+native:
+  include_docs_placeholders: true
+  default_server_url: "https://api.example.com"
